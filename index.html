@@ -7,256 +7,103 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f0f4f8;
-  --card:#ffffff;
-  --line:#e2e8f0;
-  --ink:#0f172a;
-  --dim:#64748b;
-  --acc:#0f766e;
-  --acc2:#14b8a6;
-  --on:#ffffff;
-  --mark:#ccfbf1;
-  --size:22px;
+  --bg:#f0f4f8; --card:#ffffff; --line:#e2e8f0; --ink:#0f172a; --dim:#64748b;
+  --acc:#0f766e; --acc2:#14b8a6; --on:#ffffff; --mark:#ccfbf1; --size:22px;
   --shadow:0 10px 30px -5px rgba(0,0,0,0.08), 0 4px 10px -4px rgba(0,0,0,0.04);
   color-scheme:light;
 }
 :root[data-theme=dark]{
-  --bg:#0b1215;
-  --card:#162126;
-  --line:#25343b;
-  --ink:#e2e8f0;
-  --dim:#94a3b8;
-  --acc:#14b8a6;
-  --acc2:#2dd4bf;
-  --on:#042f2e;
-  --mark:#134e4a;
+  --bg:#0b1215; --card:#162126; --line:#25343b; --ink:#e2e8f0; --dim:#94a3b8;
+  --acc:#14b8a6; --acc2:#2dd4bf; --on:#042f2e; --mark:#134e4a;
   --shadow:0 10px 30px -5px rgba(0,0,0,0.4);
   color-scheme:dark;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--ink);
-  font:500 15px/1.5 'Inter', system-ui, -apple-system, sans-serif;
-  transition: background .3s, color .3s;
-}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.5 'Inter',system-ui,-apple-system,sans-serif;transition:background .3s,color .3s}
 .wrap{max-width:680px;margin:auto;padding:0 16px}
 main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
-
-/* Header */
-.topbar{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:16px 0 8px;
-}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 0 8px}
 .brand{display:flex;align-items:center;gap:10px}
-.brand-icon{
-  width:36px;height:36px;border-radius:10px;
-  background:linear-gradient(135deg,var(--acc),var(--acc2));
-  display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;
-  box-shadow:0 4px 12px rgba(20,184,166,0.3);
-}
+.brand-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;box-shadow:0 4px 12px rgba(20,184,166,.3)}
 h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.02em}
 .controls{display:flex;gap:8px;align-items:center}
-
-select, button, input{
-  font:inherit;color:var(--ink);background:var(--card);
-  border:1px solid var(--line);border-radius:12px;padding:10px 14px;
-  transition: all .2s;
-}
+select,button,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;transition:all .2s}
 button{cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 button:hover{border-color:var(--acc);color:var(--acc)}
 button:active{transform:scale(.97)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-
-/* Tabs */
-#tabs{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
-  background:var(--card);padding:6px;border-radius:16px;
-  margin:12px 0;box-shadow:var(--shadow);
-  position:sticky;top:8px;z-index:10;
-  border:1px solid var(--line);
-}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card);padding:6px;border-radius:16px;margin:12px 0;box-shadow:var(--shadow);position:sticky;top:8px;z-index:10;border:1px solid var(--line)}
 #tabs button{border:0;background:transparent;padding:10px;border-radius:10px;font-weight:700;color:var(--dim)}
-#tabs button.on{background:var(--acc);color:var(--on);box-shadow:0 4px 12px rgba(15,118,110,0.25)}
-
-/* Search */
+#tabs button.on{background:var(--acc);color:var(--on);box-shadow:0 4px 12px rgba(15,118,110,.25)}
 #f{display:flex;gap:8px;margin:12px 0}
 #q{flex:1;min-width:0;padding:14px 16px;font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
 #f button{padding:0 18px;background:var(--acc);color:var(--on);border-color:var(--acc);border-radius:14px}
 #f button:hover{background:var(--acc2);border-color:var(--acc2);color:#fff}
-
-/* Filters */
 .scroll{display:flex;gap:8px;overflow-x:auto;padding:4px 0;scrollbar-width:none}
 .scroll::-webkit-scrollbar{display:none}
 .scroll button{padding:8px 16px;border-radius:999px;font-size:13px;background:var(--card);white-space:nowrap;border:1px solid var(--line)}
 .scroll button.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
-
-/* Found Badge */
-#found-wrap{
-  display:flex;justify-content:center;margin:8px 0;
-  min-height:24px;
-}
-#found{
-  display:inline-flex;align-items:center;gap:6px;
-  font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;
-  background:var(--mark);color:var(--acc);
-  letter-spacing:.02em;
-}
+#found-wrap{display:flex;justify-content:center;margin:8px 0;min-height:24px}
+#found{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--mark);color:var(--acc);letter-spacing:.02em}
 #found:empty{display:none}
 
-/* Video & Subtitle Stage */
-#stage{
-  background:var(--card);border:1px solid var(--line);
-  border-radius:20px;overflow:hidden;box-shadow:var(--shadow);
-  margin:12px 0;
-}
-.video-container{
-  position:relative;width:100%;aspect-ratio:16/9;
-  background:#000;overflow:hidden;
-  z-index:1;
-}
-#yg{
-  position:absolute;inset:0;width:100%;height:100%;
-}
-/* YouGlish widgetini tozalash: sarlavha, reklama va ortiqcha elementlarni yashirish */
+/* Video + Subtitle Stage */
+#stage{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);margin:12px 0}
+.video-container{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}
+/* Iframe o‘z o‘lchamida to‘liq ko‘rinadi */
+#yg{width:100%;height:100%}
 #yg iframe{width:100%!important;height:100%!important;border:0;display:block}
+
+/* YouGlish ichidagi sarlavha va reklamani yashirish (faqat vizual) */
 #yg .yg-widget-title,
-#yg .yg-widget-branding,
 #yg .yg-widget-header,
-#yg .yg-widget-footer,
-#yg > div > div:first-child{display:none!important}
+#yg .yg-widget-branding,
+#yg .yg-widget-footer{display:none!important}
 
-/* YouGlish vidjetining balandligini cheklash — video hech qachon subtitrni toʻsmaydi */
-#yg .yg-widget,
-#yg > div{
-  max-height:none!important;
-  height:100%!important;
-  overflow:hidden!important;
-}
-
-/* Subtitle box — videoning tagida alohida */
-#sub{
-  position:relative;z-index:2;
-  min-height:110px;padding:20px 16px;
-  text-align:center;font-size:var(--size);font-weight:700;
-  line-height:1.4;overflow-wrap:anywhere;
-  background:var(--card);
-  border-top:2px solid var(--acc);
-  display:grid;place-content:center;
-  transition: background .2s;
-}
-mark{
-  background:var(--mark);color:inherit;border-radius:6px;
-  padding:2px 6px;font-weight:800;
-  box-shadow:0 0 0 2px var(--mark);
-}
-.size-row{
-  display:flex;justify-content:flex-end;gap:6px;
-  padding:8px 12px;border-top:1px solid var(--line);
-  background:var(--card);
-}
+/* Subtitr videoning tagida */
+#sub{min-height:110px;padding:20px 16px;text-align:center;font-size:var(--size);font-weight:700;line-height:1.4;overflow-wrap:anywhere;background:var(--card);border-top:2px solid var(--acc);display:grid;place-content:center;transition:background .2s}
+mark{background:var(--mark);color:inherit;border-radius:6px;padding:2px 6px;font-weight:800;box-shadow:0 0 0 2px var(--mark)}
+.size-row{display:flex;justify-content:flex-end;gap:6px;padding:8px 12px;border-top:1px solid var(--line);background:var(--card)}
 .size-row button{padding:6px 12px;font-size:13px;border-radius:8px}
-
-/* Action Buttons */
-.actions{
-  display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;
-}
-.actions button{
-  flex:1;min-width:120px;padding:12px;
-  font-size:14px;border-radius:14px;
-  background:var(--card);border:1px solid var(--line);
-  box-shadow:var(--shadow);
-}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.actions button{flex:1;min-width:120px;padding:12px;font-size:14px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
 .actions button.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
 .actions button#save{background:var(--acc);color:var(--on);border-color:var(--acc)}
 .actions button#save:hover{background:var(--acc2)}
-
-/* Info Toast */
-#info{
-  position:fixed;left:50%;transform:translateX(-50%);
-  bottom:calc(110px + env(safe-area-inset-bottom));
-  z-index:50;max-width:90%;width:fit-content;
-  padding:10px 18px;border-radius:999px;
-  background:var(--ink);color:var(--bg);
-  font-size:13px;font-weight:600;
-  box-shadow:0 8px 24px rgba(0,0,0,0.2);
-  pointer-events:none;opacity:0;transition:opacity .3s;
-}
+#info{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(110px + env(safe-area-inset-bottom));z-index:50;max-width:90%;width:fit-content;padding:10px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2);pointer-events:none;opacity:0;transition:opacity .3s}
 #info:not(:empty){opacity:1}
-
-/* Cards */
-.card{
-  background:var(--card);border:1px solid var(--line);
-  border-radius:18px;padding:18px;margin:12px 0;
-  box-shadow:var(--shadow);
-}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0;box-shadow:var(--shadow)}
 .dim{color:var(--dim);font-size:13px}
-
-/* Intro */
 #intro{text-align:center;padding:32px 20px}
 #intro b{font-size:18px;display:block;margin-bottom:6px}
 #try{margin-top:12px;background:var(--acc);color:var(--on);border-color:var(--acc);padding:12px 24px;border-radius:999px;font-weight:700}
 #try:hover{background:var(--acc2)}
-
-/* Saved list */
 ul{list-style:none;padding:0;margin:0}
 li.card{display:flex;gap:10px;align-items:center;padding:14px}
 li.card span{flex:1;overflow-wrap:anywhere;font-size:14px;line-height:1.5}
 li.card button{padding:8px 12px;font-size:12px;border-radius:10px}
 li.card button:last-child{color:#ef4444;border-color:#fecaca}
 li.card button:last-child:hover{background:#ef4444;color:#fff}
-
-/* Footer Player Bar */
-footer{
-  position:fixed;bottom:0;left:0;right:0;
-  background:var(--card);border-top:1px solid var(--line);
-  border-radius:24px 24px 0 0;
-  padding:10px 0 calc(10px + env(safe-area-inset-bottom));
-  box-shadow:0 -8px 30px rgba(0,0,0,0.12);
-  z-index:20;
-  transition: transform .3s;
-}
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:10px 0 calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.12);z-index:20;transition:transform .3s}
 footer[hidden]{transform:translateY(100%)}
-.bar{
-  display:grid;grid-template-columns:repeat(7,1fr);
-  align-items:center;gap:4px;
-}
-.bar button{
-  border:0;background:none;padding:6px 0;
-  font-size:10px;font-weight:600;color:var(--dim);
-  display:flex;flex-direction:column;align-items:center;gap:4px;
-  border-radius:12px;min-height:auto;
-}
+.bar{display:grid;grid-template-columns:repeat(7,1fr);align-items:center;gap:4px}
+.bar button{border:0;background:none;padding:6px 0;font-size:10px;font-weight:600;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:12px;min-height:auto}
 .bar button:hover{color:var(--acc);background:var(--bg)}
 .bar button svg{width:20px;height:20px}
-.bar .main svg{
-  width:48px;height:48px;padding:13px;border-radius:50%;
-  background:linear-gradient(135deg,var(--acc),var(--acc2));
-  color:#fff;box-shadow:0 6px 18px rgba(20,184,166,0.35);
-}
+.bar .main svg{width:48px;height:48px;padding:13px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;box-shadow:0 6px 18px rgba(20,184,166,.35)}
 .bar .main:hover svg{transform:scale(1.05)}
 .bar .main span{color:var(--acc);font-weight:700}
 .bar .live{color:#ef4444}
 .bar .live svg{animation:pulse 1s infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
-
-/* SVG */
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block}
-
-/* Audio */
 #me{width:100%;margin-top:10px;border-radius:12px}
-
-/* Settings */
 .setting-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}
 .setting-row:last-child{border-bottom:0}
 .setting-row label{font-weight:600}
 .setting-row select{min-width:120px}
-
 a{color:var(--acc);text-decoration:underline}
 [hidden]{display:none!important}
-
-/* Responsive */
 @media (max-width:480px){
   h1{font-size:19px}
   .brand-icon{width:32px;height:32px;font-size:16px}
@@ -270,8 +117,6 @@ a{color:var(--acc);text-decoration:underline}
 </head>
 <body>
 <main class="wrap">
-
-  <!-- Header -->
   <div class="topbar">
     <div class="brand">
       <div class="brand-icon">S</div>
@@ -308,15 +153,11 @@ a{color:var(--acc);text-decoration:underline}
       <button id="theme" aria-label="Toggle theme" title="Toggle dark/light mode">◐</button>
     </div>
   </div>
-
-  <!-- Tabs -->
   <nav id="tabs">
     <button data-t="practice" class="on">Practice</button>
     <button data-t="saved">Saved</button>
     <button data-t="settings">Settings</button>
   </nav>
-
-  <!-- Practice Section -->
   <section id="practice">
     <form id="f">
       <input id="q" placeholder="Search a word or phrase..." required aria-label="Search">
@@ -324,27 +165,19 @@ a{color:var(--acc);text-decoration:underline}
         <svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5"/></svg>
       </button>
     </form>
-
     <div class="scroll" id="acc">
       <button data-a="" class="on">All accents</button>
       <button data-a="us">🇺🇸 US</button>
       <button data-a="uk">🇬🇧 UK</button>
       <button data-a="aus">🇦🇺 AUS</button>
     </div>
-
     <div class="scroll" id="recent"></div>
-
-    <!-- Found counter badge -->
     <div id="found-wrap"><b id="found" aria-live="polite"></b></div>
-
-    <!-- Intro -->
     <div class="card" id="intro">
       <b>Learn to speak with real videos</b>
       <p class="dim">Search any word or phrase, listen to real speakers, and repeat out loud.</p>
       <button id="try">✨ Try "power"</button>
     </div>
-
-    <!-- Video + Subtitle Stage -->
     <div id="stage">
       <div class="video-container">
         <div id="yg"></div>
@@ -355,26 +188,18 @@ a{color:var(--acc);text-decoration:underline}
         <button id="plus" aria-label="Bigger text">A+</button>
       </div>
     </div>
-
-    <!-- Action buttons -->
     <div class="actions">
       <button id="save">☆ Save sentence</button>
       <button id="auto">⏸ Auto-pause</button>
       <button id="said">✓ I said it</button>
     </div>
-
     <p class="dim" style="text-align:center">Repeated today: <b id="count" style="color:var(--acc)">0</b></p>
-
     <audio id="me" controls hidden></audio>
   </section>
-
-  <!-- Saved Section -->
   <section id="saved" hidden>
     <p class="dim" id="empty">No saved sentences yet. Tap "☆ Save sentence" while practising.</p>
     <ul id="list"></ul>
   </section>
-
-  <!-- Settings Section -->
   <section id="settings" hidden>
     <div class="card">
       <div class="setting-row">
@@ -402,11 +227,7 @@ a{color:var(--acc);text-decoration:underline}
     </div>
   </section>
 </main>
-
-<!-- Info Toast -->
 <p id="info" aria-live="polite"></p>
-
-<!-- Footer Player Bar -->
 <footer>
   <div class="wrap">
     <div class="bar">
@@ -441,7 +262,6 @@ a{color:var(--acc);text-decoration:underline}
     </div>
   </div>
 </footer>
-
 <script>
 const $ = id => document.getElementById(id);
 const all = s => document.querySelectorAll(s);
@@ -475,7 +295,6 @@ const el = (tag, text, fn) => {
   return e;
 };
 
-// YouGlish API — components: 4 + max subtitle so it never overlays video
 function onYouglishAPIReady() {
   widget = new YG.Widget('yg', {
     components: 4,
@@ -494,30 +313,9 @@ function onYouglishAPIReady() {
           cur = '';
           $('sub').textContent = 'Nothing found. Try another word.';
         }
-        // YouGlish ichidagi sarlavhani majburan yashirish
-        setTimeout(() => {
-          const yg = $('yg');
-          if (!yg) return;
-          yg.querySelectorAll('div').forEach(d => {
-            const txt = (d.textContent || '').trim();
-            if (/^How to pronounce/i.test(txt) || /out of\s*\d+/i.test(txt)) {
-              d.style.display = 'none';
-            }
-          });
-        }, 300);
       },
       onVideoChange: () => {
         if (widget) widget.setSpeed(+speed);
-        // Har safar video o'zgarganda sarlavha qayta chiqmasligi uchun
-        const yg = $('yg');
-        if (yg) {
-          yg.querySelectorAll('div').forEach(d => {
-            const txt = (d.textContent || '').trim();
-            if (/^How to pronounce/i.test(txt) || /out of\s*\d+/i.test(txt)) {
-              d.style.display = 'none';
-            }
-          });
-        }
       },
       onCaptionChange: e => {
         const t = unescape(e.caption);
