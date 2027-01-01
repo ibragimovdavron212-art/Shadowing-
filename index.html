@@ -114,18 +114,30 @@ button:active{transform:scale(.97)}
 .video-container{
   position:relative;width:100%;aspect-ratio:16/9;
   background:#000;overflow:hidden;
+  z-index:1;
 }
-#yg{width:100%;height:100%}
-/* YouGlish widgetini tozalash — reklama va qizchani yashirish */
-#yg iframe{width:100%!important;height:100%!important;border:0}
-.yg-widget, .yg-widget *{
-  box-sizing:border-box;
+#yg{
+  position:absolute;inset:0;width:100%;height:100%;
 }
-/* YouGlish ichidagi ortiqcha bloklarni yashirish */
-#yg > div > div:not(:first-child){display:none!important}
+/* YouGlish widgetini tozalash: sarlavha, reklama va ortiqcha elementlarni yashirish */
+#yg iframe{width:100%!important;height:100%!important;border:0;display:block}
+#yg .yg-widget-title,
+#yg .yg-widget-branding,
+#yg .yg-widget-header,
+#yg .yg-widget-footer,
+#yg > div > div:first-child{display:none!important}
 
-/* Subtitle box — videoning tagida */
+/* YouGlish vidjetining balandligini cheklash — video hech qachon subtitrni toʻsmaydi */
+#yg .yg-widget,
+#yg > div{
+  max-height:none!important;
+  height:100%!important;
+  overflow:hidden!important;
+}
+
+/* Subtitle box — videoning tagida alohida */
 #sub{
+  position:relative;z-index:2;
   min-height:110px;padding:20px 16px;
   text-align:center;font-size:var(--size);font-weight:700;
   line-height:1.4;overflow-wrap:anywhere;
@@ -436,7 +448,6 @@ const all = s => document.querySelectorAll(s);
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem('sh_' + k)) ?? d; } catch(e) { return d; } };
 const put = (k, v) => { try { localStorage.setItem('sh_' + k, JSON.stringify(v)); } catch(e) {} };
 
-// State
 let old = [];
 try { old = JSON.parse(localStorage.getItem('saved')) || []; } catch(e) {}
 let saved = get('saved', old);
@@ -464,7 +475,7 @@ const el = (tag, text, fn) => {
   return e;
 };
 
-// YouGlish API — components: 4 hides the "How do you say" girl and branding
+// YouGlish API — components: 4 + max subtitle so it never overlays video
 function onYouglishAPIReady() {
   widget = new YG.Widget('yg', {
     components: 4,
@@ -483,9 +494,30 @@ function onYouglishAPIReady() {
           cur = '';
           $('sub').textContent = 'Nothing found. Try another word.';
         }
+        // YouGlish ichidagi sarlavhani majburan yashirish
+        setTimeout(() => {
+          const yg = $('yg');
+          if (!yg) return;
+          yg.querySelectorAll('div').forEach(d => {
+            const txt = (d.textContent || '').trim();
+            if (/^How to pronounce/i.test(txt) || /out of\s*\d+/i.test(txt)) {
+              d.style.display = 'none';
+            }
+          });
+        }, 300);
       },
       onVideoChange: () => {
         if (widget) widget.setSpeed(+speed);
+        // Har safar video o'zgarganda sarlavha qayta chiqmasligi uchun
+        const yg = $('yg');
+        if (yg) {
+          yg.querySelectorAll('div').forEach(d => {
+            const txt = (d.textContent || '').trim();
+            if (/^How to pronounce/i.test(txt) || /out of\s*\d+/i.test(txt)) {
+              d.style.display = 'none';
+            }
+          });
+        }
       },
       onCaptionChange: e => {
         const t = unescape(e.caption);
@@ -510,7 +542,6 @@ function onYouglishAPIReady() {
   if (pending) { widget.fetch(...pending); pending = null; }
 }
 
-// Accent chips
 function chips() {
   $('recent').replaceChildren(...recent.map(w =>
     el('button', w, () => { $('q').value = w; search(); })
@@ -519,7 +550,6 @@ function chips() {
   $('acc').hidden = $('lang').value !== 'english';
 }
 
-// Search
 function search() {
   const q = $('q').value.trim();
   if (!q) return;
@@ -542,7 +572,6 @@ function search() {
   else pending = a;
 }
 
-// Saved list
 function list() {
   $('empty').hidden = saved.length > 0;
   $('list').replaceChildren(...saved.map(t => {
@@ -564,7 +593,6 @@ function list() {
   }));
 }
 
-// Tabs
 function tab(t) {
   all('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   ['practice', 'saved', 'settings'].forEach(id => $(id).hidden = id !== t);
@@ -574,10 +602,8 @@ function tab(t) {
 }
 all('#tabs button').forEach(b => b.onclick = () => tab(b.dataset.t));
 
-// Form submit
 $('f').onsubmit = e => { e.preventDefault(); search(); };
 
-// Accents
 all('#acc button').forEach(b => b.onclick = () => {
   accent = b.dataset.a;
   put('accent', accent);
@@ -585,7 +611,6 @@ all('#acc button').forEach(b => b.onclick = () => {
   if ($('q').value.trim()) search();
 });
 
-// Language
 $('lang').value = get('lang', 'english');
 $('lang').onchange = () => {
   put('lang', $('lang').value);
@@ -599,7 +624,6 @@ $('lang').onchange = () => {
   tab('practice');
 };
 
-// Try button
 $('try').onclick = () => {
   $('lang').value = 'english';
   put('lang', 'english');
@@ -607,13 +631,11 @@ $('try').onclick = () => {
   search();
 };
 
-// Theme
 $('theme').onclick = () => {
   put('dark', !dark);
   location.reload();
 };
 
-// Save sentence
 $('save').onclick = () => {
   if (!cur) { info('Play a video first, then save.'); return; }
   if (!saved.includes(cur)) {
@@ -624,7 +646,6 @@ $('save').onclick = () => {
   info('Sentence saved ✓');
 };
 
-// Auto-pause
 const autoUI = () => {
   $('auto').classList.toggle('on', auto);
   $('auto').setAttribute('aria-pressed', auto);
@@ -636,7 +657,6 @@ $('auto').onclick = () => {
   info(auto ? 'Auto-pause ON' : 'Auto-pause OFF');
 };
 
-// Daily count
 const day = new Date().toDateString();
 let n = get('day', '') === day ? get('n', 0) : 0;
 $('count').textContent = n;
@@ -647,7 +667,6 @@ $('said').onclick = () => {
   info('Great job! Keep going 💪');
 };
 
-// Player actions
 const act = (id, fn) => $(id).onclick = () => {
   if (widget && cur) fn();
   else info('Search a word first.');
@@ -659,7 +678,6 @@ act('fwd', () => widget.move(5));
 act('again', () => widget.replay());
 act('play', () => playing ? widget.pause() : widget.play());
 
-// Speed
 $('speed').value = speed;
 $('speed').onchange = e => {
   speed = e.target.value;
@@ -667,7 +685,6 @@ $('speed').onchange = e => {
   if (widget && cur) widget.setSpeed(+speed);
 };
 
-// Font size
 function font(d) {
   size = Math.max(16, Math.min(40, size + d));
   put('size', size);
@@ -676,7 +693,6 @@ function font(d) {
 $('plus').onclick = () => font(3);
 $('minus').onclick = () => font(-3);
 
-// Recording
 $('rec').onclick = async () => {
   if (rec && rec.state === 'recording') { rec.stop(); return; }
   try {
@@ -702,14 +718,12 @@ $('rec').onclick = async () => {
   }
 };
 
-// Keyboard shortcuts
 document.onkeydown = e => {
   if (/INPUT|SELECT|BUTTON|AUDIO/.test(e.target.tagName) || e.ctrlKey || e.metaKey || $('practice').hidden) return;
   const id = { ' ': 'play', ArrowLeft: 'back', ArrowRight: 'fwd', r: 'again', n: 'next', p: 'prev' }[e.key];
   if (id) { e.preventDefault(); $(id).click(); }
 };
 
-// Init
 chips();
 list();
 autoUI();
