@@ -50,7 +50,7 @@ button:active{transform:scale(.97)}
 /* Stage */
 #stage{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);margin:12px 0}
 
-/* Video konteyner: 16:9, iframe ichidan faqat video ko‘rinadi */
+/* Video konteyner — 16:9 */
 .video-container{
   position:relative;
   width:100%;
@@ -59,13 +59,14 @@ button:active{transform:scale(.97)}
   overflow:hidden;
 }
 
-/* Iframe katta balandlikda ochiladi, lekin konteyner overflow:hidden bilan faqat video qismini ko‘rsatadi */
+/* YouGlish iframe: tepadan -165px siljitiladi — qidiruv va "How to pronounce" yashirinadi,
+   faqat video qismi ko'rinadi. Balandlik katta qilingan. */
 #yg{
   position:absolute;
-  top:0;
+  top:-165px;   /* tepadagi YouGlish boshqaruvini yashirish */
   left:0;
   width:100%;
-  height:700px; /* YouGlish to‘liq balandligi */
+  height:950px;
   pointer-events:auto;
 }
 #yg iframe{
@@ -75,7 +76,7 @@ button:active{transform:scale(.97)}
   display:block!important;
 }
 
-/* Subtitr videoning TAGIDA — alohida blok */
+/* Subtitr videoning TAGIDA */
 #sub{
   min-height:110px;
   padding:20px 16px;
@@ -141,6 +142,7 @@ a{color:var(--acc);text-decoration:underline}
   .bar button svg{width:18px;height:18px}
   .bar .main svg{width:44px;height:44px;padding:12px}
   #sub{min-height:90px;padding:16px 12px}
+  #yg{top:-145px;height:850px}
 }
 </style>
 </head>
@@ -327,7 +329,7 @@ const el = (tag, text, fn) => {
 function onYouglishAPIReady() {
   widget = new YG.Widget('yg', {
     components: 4,
-    autoStart: 0,
+    autoStart: 1,        // <-- video avtomatik boshlanadi, to'xtab qolmaydi
     title: '',
     backgroundColor: dark ? '#162126' : '#ffffff',
     titleColor: dark ? '#94a3b8' : '#64748b',
@@ -345,6 +347,7 @@ function onYouglishAPIReady() {
       },
       onVideoChange: () => {
         if (widget) widget.setSpeed(+speed);
+        if (widget) widget.play(); // har yangi videoda avtomatik o'ynaydi
       },
       onCaptionChange: e => {
         const t = unescape(e.caption);
@@ -356,7 +359,8 @@ function onYouglishAPIReady() {
           .replace(/\]\]\]/g, '</mark>');
       },
       onCaptionConsumed: () => {
-        if (auto) widget.pause();
+        // Faqat foydalanuvchi "Auto-pause" ni yoqqan bo'lsa to'xtaydi
+        if (auto && widget) widget.pause();
       },
       onPlayerStateChange: e => {
         playing = e.state === 1;
