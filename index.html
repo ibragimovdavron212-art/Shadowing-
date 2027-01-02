@@ -50,24 +50,24 @@ button:active{transform:scale(.97)}
 /* Video + Subtitle Stage */
 #stage{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);margin:12px 0}
 
-/* Subtitr — videoning TEPASIDA */
+/* Subtitr videoning TEPASIDA */
 #sub{
   min-height:90px;
-  padding:16px 16px;
+  padding:16px;
   text-align:center;
   font-size:var(--size);
   font-weight:700;
   line-height:1.4;
   overflow-wrap:anywhere;
   background:var(--card);
-  border-bottom:2px solid var(--acc); /* Endi pastki chiziq */
+  border-bottom:2px solid var(--acc);
   display:grid;
   place-content:center;
   transition:background .2s;
 }
 mark{background:var(--mark);color:inherit;border-radius:6px;padding:2px 6px;font-weight:800;box-shadow:0 0 0 2px var(--mark)}
 
-/* Video container — 16:9, to'liq ko'rinadi */
+/* Video konteyner — 16:9, faqat video ko'rinadi, qolgan hamma narsa kesiladi */
 .video-container{
   position:relative;
   width:100%;
@@ -75,16 +75,26 @@ mark{background:var(--mark);color:inherit;border-radius:6px;padding:2px 6px;font
   background:#000;
   overflow:hidden;
 }
+
+/* Iframe: balandligi 230% qilib qo'yamiz, lekin konteyner overflow:hidden bo'lgani uchun
+   faqat yuqoridagi 16:9 video qismi ko'rinadi.
+   Ichki "How to pronounce", "powered by", qizcha va pastki subtitr avtomatik kesiladi! */
 #yg{
   position:absolute;
-  inset:0;
+  top:0;
+  left:0;
   width:100%;
-  height:100%;
+  height:230%;
+  overflow:hidden;
 }
-#yg iframe{width:100%!important;height:100%!important;border:0;display:block}
+#yg iframe{
+  width:100%!important;
+  height:100%!important;
+  border:0!important;
+  display:block!important;
+}
 
-/* YouGlish ichidagi ortiqcha narsalarni majburan yashirish:
-   sarlavha, brending, qizcha avatar va pastki subtitr */
+/* YouGlish ichidagi keraksiz bloklarni qo'shimcha CSS bilan yashirish (imkon qadar) */
 #yg .yg-widget-title,
 #yg .yg-widget-header,
 #yg .yg-widget-branding,
@@ -94,9 +104,6 @@ mark{background:var(--mark);color:inherit;border-radius:6px;padding:2px 6px;font
 #yg .yg-widget-subtitle,
 #yg .yg-widget-brand,
 #yg .yg-widget-powered{display:none!important}
-
-/* Qo'shimcha JS bilan topilgan "How to pronounce" matnli bloklarni yashirish */
-.hide-yg-extra{display:none!important}
 
 .size-row{display:flex;justify-content:flex-end;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--card)}
 .size-row button{padding:6px 12px;font-size:13px;border-radius:8px}
@@ -214,7 +221,6 @@ a{color:var(--acc);text-decoration:underline}
       <button id="try">✨ Try "power"</button>
     </div>
     <div id="stage">
-      <!-- Subtitr endi videoning tepasida! -->
       <div id="sub">Subtitles will appear here</div>
       <div class="size-row">
         <button id="minus" aria-label="Smaller text">A−</button>
@@ -331,47 +337,6 @@ const el = (tag, text, fn) => {
   return e;
 };
 
-// YouGlish ichidagi "How to pronounce...", "powered by...", qizcha va boshqa ortiqcha bloklarni olib tashlash funksiyasi
-function cleanYG() {
-  const yg = $('yg');
-  if (!yg) return;
-  
-  // 1. CSS klasslar orqali yashirish
-  yg.querySelectorAll('.yg-widget-title, .yg-widget-header, .yg-widget-branding, .yg-widget-footer, .yg-widget-avatar, .yg-widget-caption, .yg-widget-subtitle, .yg-widget-brand, .yg-widget-powered').forEach(el => {
-    el.style.display = 'none';
-  });
-  
-  // 2. Matn bo'yicha aniqlash va yashirish
-  yg.querySelectorAll('div, span, p, a').forEach(el => {
-    const txt = (el.textContent || '').trim();
-    if (
-      txt.startsWith('How to pronounce') ||
-      txt.includes('out of') ||
-      txt.includes('powered by YouGlish') ||
-      txt.includes('Fluently: AI English') ||
-      txt.includes('Tap and Read') ||
-      txt.includes('Check how you say') ||
-      txt.toLowerCase().includes('youglish.com')
-    ) {
-      // Faqat kichik bloklarni yashirish (butun videoni emas)
-      if (el.children.length === 0 || el.tagName === 'A' || el.tagName === 'SPAN' || el.tagName === 'P') {
-        el.style.display = 'none';
-      }
-    }
-  });
-  
-  // 3. "How to pronounce" kabi yuqori sarlavha blokini topib yashirish
-  const topBlocks = yg.querySelectorAll('div');
-  topBlocks.forEach(block => {
-    if (block.children.length < 5 && /^How to pronounce/i.test((block.textContent || '').trim())) {
-      block.style.display = 'none';
-    }
-  });
-}
-
-// Har 1 sekundda tozalash (chunki YouGlish dinamik yuklaydi)
-setInterval(cleanYG, 1000);
-
 function onYouglishAPIReady() {
   widget = new YG.Widget('yg', {
     components: 4,
@@ -390,11 +355,9 @@ function onYouglishAPIReady() {
           cur = '';
           $('sub').textContent = 'Nothing found. Try another word.';
         }
-        setTimeout(cleanYG, 300);
       },
       onVideoChange: () => {
         if (widget) widget.setSpeed(+speed);
-        setTimeout(cleanYG, 300);
       },
       onCaptionChange: e => {
         const t = unescape(e.caption);
@@ -404,7 +367,6 @@ function onYouglishAPIReady() {
           .replace(/</g, '&lt;')
           .replace(/\[\[\[/g, '<mark>')
           .replace(/\]\]\]/g, '</mark>');
-        setTimeout(cleanYG, 200);
       },
       onCaptionConsumed: () => {
         if (auto) widget.pause();
@@ -418,7 +380,6 @@ function onYouglishAPIReady() {
     }
   });
   if (pending) { widget.fetch(...pending); pending = null; }
-  setTimeout(cleanYG, 500);
 }
 
 function chips() {
