@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shadowing Pro — Speak with Real Videos</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f0f4f8; --card:#ffffff; --line:#e2e8f0; --ink:#0f172a; --dim:#64748b;
+  --acc:#0f766e; --acc2:#14b8a6; --on:#ffffff; --mark:#ccfbf1; --size:22px;
+  --shadow:0 10px 30px -5px rgba(0,0,0,0.08), 0 4px 10px -4px rgba(0,0,0,0.04);
+  color-scheme:light;
+}
+:root[data-theme=dark]{
+  --bg:#0b1215; --card:#162126; --line:#25343b; --ink:#e2e8f0; --dim:#94a3b8;
+  --acc:#14b8a6; --acc2:#2dd4bf; --on:#042f2e; --mark:#134e4a;
+  --shadow:0 10px 30px -5px rgba(0,0,0,0.4);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.5 'Inter',system-ui,-apple-system,sans-serif;transition:background .3s,color .3s}
+.wrap{max-width:680px;margin:auto;padding:0 16px}
+main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 0 8px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;box-shadow:0 4px 12px rgba(20,184,166,.3)}
+h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.02em}
+.controls{display:flex;gap:8px;align-items:center}
+select,button,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;transition:all .2s}
+button{cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover{border-color:var(--acc);color:var(--acc)}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card);padding:6px;border-radius:16px;margin:12px 0;box-shadow:var(--shadow);position:sticky;top:8px;z-index:10;border:1px solid var(--line)}
+#tabs button{border:0;background:transparent;padding:10px;border-radius:10px;font-weight:700;color:var(--dim)}
+#tabs button.on{background:var(--acc);color:var(--on);box-shadow:0 4px 12px rgba(15,118,110,.25)}
+#f{display:flex;gap:8px;margin:12px 0}
+#q{flex:1;min-width:0;padding:14px 16px;font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+#f button{padding:0 18px;background:var(--acc);color:var(--on);border-color:var(--acc);border-radius:14px}
+#f button:hover{background:var(--acc2);border-color:var(--acc2);color:#fff}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:4px 0;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.scroll button{padding:8px 16px;border-radius:999px;font-size:13px;background:var(--card);white-space:nowrap;border:1px solid var(--line)}
+.scroll button.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+#found-wrap{display:flex;justify-content:center;margin:8px 0;min-height:24px}
+#found{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--mark);color:var(--acc);letter-spacing:.02em}
+#found:empty{display:none}
+
+/* Stage */
+#stage{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);margin:12px 0}
+
+/* Video to‘liq ko‘rinadi; subtitr alohida blokda uning tagida chiqadi. */
+.video-container{width:100%;min-height:220px;overflow:hidden}
+.video-container #yg{width:100%;min-height:220px}
+#yg{display:block;width:100%;border:0}
+
+/* Subtitr videoning TAGIDA */
+#sub{
+  min-height:110px;
+  padding:20px 16px;
+  text-align:center;
+  font-size:var(--size);
+  font-weight:700;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+  background:var(--card);
+  border-top:2px solid var(--acc);
+  display:grid;
+  place-content:center;
+  transition:background .2s;
+}
+mark{background:var(--mark);color:inherit;border-radius:6px;padding:2px 6px;font-weight:800;box-shadow:0 0 0 2px var(--mark)}
+
+.size-row{display:flex;justify-content:flex-end;gap:6px;padding:8px 12px;border-top:1px solid var(--line);background:var(--card)}
+.size-row button{padding:6px 12px;font-size:13px;border-radius:8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.actions button{flex:1;min-width:120px;padding:12px;font-size:14px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+.actions button.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.actions button#save{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.actions button#save:hover{background:var(--acc2)}
+#info{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(110px + env(safe-area-inset-bottom));z-index:50;max-width:90%;width:fit-content;padding:10px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2);pointer-events:none;opacity:0;transition:opacity .3s}
+#info:not(:empty){opacity:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0;box-shadow:var(--shadow)}
+.dim{color:var(--dim);font-size:13px}
+#intro{text-align:center;padding:32px 20px}
+#intro b{font-size:18px;display:block;margin-bottom:6px}
+#try{margin-top:12px;background:var(--acc);color:var(--on);border-color:var(--acc);padding:12px 24px;border-radius:999px;font-weight:700}
+#try:hover{background:var(--acc2)}
+ul{list-style:none;padding:0;margin:0}
+li.card{display:flex;gap:10px;align-items:center;padding:14px}
+li.card span{flex:1;overflow-wrap:anywhere;font-size:14px;line-height:1.5}
+li.card button{padding:8px 12px;font-size:12px;border-radius:10px}
+li.card button:last-child{color:#ef4444;border-color:#fecaca}
+li.card button:last-child:hover{background:#ef4444;color:#fff}
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:10px 0 calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.12);z-index:20;transition:transform .3s}
+footer[hidden]{transform:translateY(100%)}
+.bar{display:grid;grid-template-columns:repeat(7,1fr);align-items:center;gap:4px}
+.bar button{border:0;background:none;padding:6px 0;font-size:10px;font-weight:600;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:12px;min-height:auto}
+.bar button:hover{color:var(--acc);background:var(--bg)}
+.bar button svg{width:20px;height:20px}
+.bar .main svg{width:48px;height:48px;padding:13px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;box-shadow:0 6px 18px rgba(20,184,166,.35)}
+.bar .main:hover svg{transform:scale(1.05)}
+.bar .main span{color:var(--acc);font-weight:700}
+.bar .live{color:#ef4444}
+.bar .live svg{animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block}
+#me{width:100%;margin-top:10px;border-radius:12px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}
+.setting-row:last-child{border-bottom:0}
+.setting-row label{font-weight:600}
+.setting-row select{min-width:120px}
+a{color:var(--acc);text-decoration:underline}
+[hidden]{display:none!important}
+@media (max-width:480px){
+  h1{font-size:19px}
+  .brand-icon{width:32px;height:32px;font-size:16px}
+  select,button{padding:8px 10px}
+  .bar button{font-size:9px}
+  .bar button svg{width:18px;height:18px}
+  .bar .main svg{width:44px;height:44px;padding:12px}
+  #sub{min-height:90px;padding:16px 12px}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon">S</div>
+      <h1>Shadowing</h1>
+    </div>
+    <div class="controls">
+      <select id="lang" aria-label="Language">
+        <option value="english">🇬🇧 English</option>
+        <option value="arabic">🇸🇦 Arabic</option>
+        <option value="chinese">🇨🇳 Chinese</option>
+        <option value="czech">🇨🇿 Czech</option>
+        <option value="dutch">🇳🇱 Dutch</option>
+        <option value="french">🇫🇷 French</option>
+        <option value="german">🇩🇪 German</option>
+        <option value="greek">🇬🇷 Greek</option>
+        <option value="hebrew">🇮🇱 Hebrew</option>
+        <option value="hindi">🇮🇳 Hindi</option>
+        <option value="indonesian">🇮🇩 Indonesian</option>
+        <option value="italian">🇮🇹 Italian</option>
+        <option value="japanese">🇯🇵 Japanese</option>
+        <option value="korean">🇰🇷 Korean</option>
+        <option value="persian">🇮🇷 Persian</option>
+        <option value="polish">🇵🇱 Polish</option>
+        <option value="portuguese">🇵🇹 Portuguese</option>
+        <option value="romanian">🇷🇴 Romanian</option>
+        <option value="russian">🇷🇺 Russian</option>
+        <option value="spanish">🇪🇸 Spanish</option>
+        <option value="swedish">🇸🇪 Swedish</option>
+        <option value="thai">🇹🇭 Thai</option>
+        <option value="turkish">🇹🇷 Turkish</option>
+        <option value="ukrainian">🇺🇦 Ukrainian</option>
+        <option value="vietnamese">🇻🇳 Vietnamese</option>
+      </select>
+      <button id="theme" aria-label="Toggle theme" title="Toggle dark/light mode">◐</button>
+    </div>
+  </div>
+  <nav id="tabs">
+    <button data-t="practice" class="on">Practice</button>
+    <button data-t="saved">Saved</button>
+    <button data-t="settings">Settings</button>
+  </nav>
+  <section id="practice">
+    <form id="f">
+      <input id="q" placeholder="Search a word or phrase..." required aria-label="Search">
+      <button type="submit" aria-label="Search">
+        <svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5"/></svg>
+      </button>
+    </form>
+    <div class="scroll" id="acc">
+      <button data-a="" class="on">All accents</button>
+      <button data-a="us">🇺🇸 US</button>
+      <button data-a="uk">🇬🇧 UK</button>
+      <button data-a="aus">🇦🇺 AUS</button>
+    </div>
+    <div class="scroll" id="recent"></div>
+    <div id="found-wrap"><b id="found" aria-live="polite"></b></div>
+    <div class="card" id="intro">
+      <b>Learn to speak with real videos</b>
+      <p class="dim">Search any word or phrase, listen to real speakers, and repeat out loud.</p>
+      <button id="try">✨ Try "power"</button>
+    </div>
+    <div id="stage">
+      <div class="video-container">
+        <div id="yg" aria-label="YouGlish video player"></div>
+      </div>
+      <div id="sub" role="status" aria-live="polite">Subtitles will appear here</div>
+      <div class="size-row">
+        <button id="minus" aria-label="Smaller text">A−</button>
+        <button id="plus" aria-label="Bigger text">A+</button>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="save">☆ Save sentence</button>
+      <button id="auto">⏸ Auto-pause</button>
+      <button id="said">✓ I said it</button>
+    </div>
+    <p class="dim" style="text-align:center">Repeated today: <b id="count" style="color:var(--acc)">0</b></p>
+    <audio id="me" controls hidden></audio>
+  </section>
+  <section id="saved" hidden>
+    <p class="dim" id="empty">No saved sentences yet. Tap "☆ Save sentence" while practising.</p>
+    <ul id="list"></ul>
+  </section>
+  <section id="settings" hidden>
+    <div class="card">
+      <div class="setting-row">
+        <label for="speed">Playback speed</label>
+        <select id="speed">
+          <option value="0.5">0.5×</option>
+          <option value="0.75">0.75×</option>
+          <option value="1">1×</option>
+          <option value="1.25">1.25×</option>
+          <option value="1.5">1.5×</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <label>Keyboard shortcuts</label>
+        <span class="dim">Space · ← → · R · N · P</span>
+      </div>
+    </div>
+    <div class="card">
+      <p class="dim" style="margin:0">
+        Settings, history and saved sentences are stored locally in your browser.
+        Videos are streamed from YouTube via YouGlish, which may use cookies.
+        <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms</a> ·
+        <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>.
+      </p>
+    </div>
+  </section>
+</main>
+<p id="info" aria-live="polite"></p>
+<footer>
+  <div class="wrap">
+    <div class="bar">
+      <button id="prev" title="Previous video">
+        <svg viewBox="0 0 24 24"><path d="M18 5 9 12l9 7zM6 5v14"/></svg>
+        <span>Prev</span>
+      </button>
+      <button id="back" title="Back 5 seconds">
+        <svg viewBox="0 0 24 24"><path d="M11 6 5 12l6 6M18 6l-6 6 6 6"/></svg>
+        <span>−5s</span>
+      </button>
+      <button id="again" title="Replay sentence">
+        <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6M7 2v4h4"/></svg>
+        <span>Repeat</span>
+      </button>
+      <button id="play" class="main" title="Play / Pause">
+        <svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>
+        <span>Play</span>
+      </button>
+      <button id="fwd" title="Forward 5 seconds">
+        <svg viewBox="0 0 24 24"><path d="M13 6l6 6-6 6M6 6l6 6-6 6"/></svg>
+        <span>+5s</span>
+      </button>
+      <button id="next" title="Next video">
+        <svg viewBox="0 0 24 24"><path d="M6 5l9 7-9 7zM18 5v14"/></svg>
+        <span>Next</span>
+      </button>
+      <button id="rec" title="Record your voice">
+        <svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        <span>Record</span>
+      </button>
+    </div>
+  </div>
+</footer>
+<script>
+const $ = id => document.getElementById(id);
+const all = s => document.querySelectorAll(s);
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem('sh_' + k)) ?? d; } catch(e) { return d; } };
+const put = (k, v) => { try { localStorage.setItem('sh_' + k, JSON.stringify(v)); } catch(e) {} };
+
+let old = [];
+try { old = JSON.parse(localStorage.getItem('saved')) || []; } catch(e) {}
+let saved = get('saved', old);
+let recent = get('recent', []);
+let size = get('size', 22);
+let auto = false;
+let accent = get('accent', '');
+let speed = get('speed', '1');
+
+let widget, pending, rec, url, cur = '', playing = false;
+const dark = get('dark', matchMedia('(prefers-color-scheme:dark)').matches);
+document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+
+let timer;
+const info = t => {
+  $('info').textContent = t;
+  clearTimeout(timer);
+  if (t) timer = setTimeout(() => $('info').textContent = '', 4000);
+};
+
+const el = (tag, text, fn) => {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  if (fn) e.onclick = fn;
+  return e;
+};
+
+function onYouglishAPIReady() {
+  widget = new YG.Widget('yg', {
+    components: 4, // YouGlish video/title; captions are shown in our subtitle block below
+    autoStart: 1,
+    title: '',
+    backgroundColor: dark ? '#162126' : '#ffffff',
+    titleColor: dark ? '#94a3b8' : '#64748b',
+    events: {
+      onFetchDone: e => {
+        info('');
+        const total = e.totalResult;
+        $('found').textContent = total
+          ? `🎬 ${total.toLocaleString('en-US')} ${total === 1 ? 'video' : 'videos'} found`
+          : 'No results found. Try another word.';
+        if (!total) {
+          cur = '';
+          $('sub').textContent = 'Nothing found. Try another word.';
+        }
+      },
+      onVideoChange: () => {
+        if (widget) {
+          widget.setSpeed(+speed);
+          widget.play(); // yangi videoda avtomatik uzluksiz o'ynaydi
+        }
+      },
+      onCaptionChange: e => {
+        const t = unescape(e.caption);
+        cur = t.replace(/\[\[\[|\]\]\]/g, '');
+        $('sub').innerHTML = t
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/\[\[\[/g, '<mark>')
+          .replace(/\]\]\]/g, '</mark>');
+      },
+      onCaptionConsumed: () => {
+        // MUHIM: Auto-pause faqat foydalanuvchi yoqqanda ishlaydi.
+        // Aks holda video to'xtamasdan davom etadi!
+        if (auto && widget) {
+          widget.pause();
+        }
+      },
+      onPlayerStateChange: e => {
+        playing = e.state === 1;
+        $('play').querySelector('path').setAttribute('d', playing ? 'M8 5v14M16 5v14' : 'M8 5l11 7-11 7z');
+        $('play').querySelector('span').textContent = playing ? 'Pause' : 'Play';
+      },
+      onError: () => info('This video could not load. Tap Next.')
+    }
+  });
+  if (pending) { widget.fetch(...pending); pending = null; }
+}
+
+function chips() {
+  $('recent').replaceChildren(...recent.map(w =>
+    el('button', w, () => { $('q').value = w; search(); })
+  ));
+  all('#acc button').forEach(b => b.classList.toggle('on', b.dataset.a === accent));
+  $('acc').hidden = $('lang').value !== 'english';
+}
+
+function search() {
+  const q = $('q').value.trim();
+  if (!q) return;
+  const l = $('lang').value;
+  const a = [q, l];
+  if (accent && l === 'english') a.push(accent);
+
+  recent = [q, ...recent.filter(w => w !== q)].slice(0, 8);
+  put('recent', recent);
+  chips();
+
+  $('intro').hidden = true;
+  cur = '';
+  $('sub').textContent = 'Searching…';
+  info('');
+  $('found').textContent = 'Searching…';
+  $('q').blur();
+
+  if (widget) widget.fetch(...a);
+  else pending = a;
+}
+
+function list() {
+  $('empty').hidden = saved.length > 0;
+  $('list').replaceChildren(...saved.map(t => {
+    const li = el('li', '');
+    li.className = 'card';
+    const span = el('span', t);
+    const copyBtn = el('button', 'Copy', async e => {
+      const b = e.target;
+      try { await navigator.clipboard.writeText(t); b.textContent = 'Copied ✓'; setTimeout(() => b.textContent = 'Copy', 1500); }
+      catch(x) { b.textContent = 'Failed'; }
+    });
+    const delBtn = el('button', '✕', () => {
+      saved = saved.filter(x => x !== t);
+      put('saved', saved);
+      list();
+    });
+    li.append(span, copyBtn, delBtn);
+    return li;
+  }));
+}
+
+function tab(t) {
+  all('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  ['practice', 'saved', 'settings'].forEach(id => $(id).hidden = id !== t);
+  document.querySelector('footer').hidden = t !== 'practice';
+  if (t !== 'practice' && widget) widget.pause();
+  scrollTo(0, 0);
+}
+all('#tabs button').forEach(b => b.onclick = () => tab(b.dataset.t));
+
+$('f').onsubmit = e => { e.preventDefault(); search(); };
+
+all('#acc button').forEach(b => b.onclick = () => {
+  accent = b.dataset.a;
+  put('accent', accent);
+  chips();
+  if ($('q').value.trim()) search();
+});
+
+$('lang').value = get('lang', 'english');
+$('lang').onchange = () => {
+  put('lang', $('lang').value);
+  $('q').value = '';
+  cur = '';
+  info('');
+  $('found').textContent = '';
+  $('sub').textContent = 'Search a word in the selected language';
+  if (widget) widget.pause();
+  chips();
+  tab('practice');
+};
+
+$('try').onclick = () => {
+  $('lang').value = 'english';
+  put('lang', 'english');
+  $('q').value = 'power';
+  search();
+};
+
+$('theme').onclick = () => {
+  put('dark', !dark);
+  location.reload();
+};
+
+$('save').onclick = () => {
+  if (!cur) { info('Play a video first, then save.'); return; }
+  if (!saved.includes(cur)) {
+    saved.unshift(cur);
+    put('saved', saved);
+    list();
+  }
+  info('Sentence saved ✓');
+};
+
+const autoUI = () => {
+  $('auto').classList.toggle('on', auto);
+  $('auto').setAttribute('aria-pressed', auto);
+};
+$('auto').onclick = () => {
+  auto = !auto;
+  put('auto', auto);
+  autoUI();
+  info(auto ? 'Auto-pause ON' : 'Auto-pause OFF');
+};
+
+const day = new Date().toDateString();
+let n = get('day', '') === day ? get('n', 0) : 0;
+$('count').textContent = n;
+$('said').onclick = () => {
+  $('count').textContent = ++n;
+  put('day', day);
+  put('n', n);
+  info('Great job! Keep going 💪');
+};
+
+const act = (id, fn) => $(id).onclick = () => {
+  if (widget && cur) fn();
+  else info('Search a word first.');
+};
+act('prev', () => widget.previous());
+act('next', () => widget.next());
+act('back', () => widget.move(-5));
+act('fwd', () => widget.move(5));
+act('again', () => widget.replay());
+act('play', () => playing ? widget.pause() : widget.play());
+
+$('speed').value = speed;
+$('speed').onchange = e => {
+  speed = e.target.value;
+  put('speed', speed);
+  if (widget && cur) widget.setSpeed(+speed);
+};
+
+function font(d) {
+  size = Math.max(16, Math.min(40, size + d));
+  put('size', size);
+  document.documentElement.style.setProperty('--size', size + 'px');
+}
+$('plus').onclick = () => font(3);
+$('minus').onclick = () => font(-3);
+
+$('rec').onclick = async () => {
+  if (rec && rec.state === 'recording') { rec.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (widget) widget.pause();
+    const parts = [];
+    rec = new MediaRecorder(stream);
+    rec.ondataavailable = e => parts.push(e.data);
+    rec.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      if (url) URL.revokeObjectURL(url);
+      url = URL.createObjectURL(new Blob(parts, { type: rec.mimeType }));
+      $('me').src = url;
+      $('me').hidden = false;
+      $('rec').classList.remove('live');
+      info('Recording ready. Play it below.');
+    };
+    rec.start();
+    $('rec').classList.add('live');
+    info('Recording… tap the mic to stop');
+  } catch(e) {
+    info('Microphone is not available. Allow access in your browser.');
+  }
+};
+
+document.onkeydown = e => {
+  if (/INPUT|SELECT|BUTTON|AUDIO/.test(e.target.tagName) || e.ctrlKey || e.metaKey || $('practice').hidden) return;
+  const id = { ' ': 'play', ArrowLeft: 'back', ArrowRight: 'fwd', r: 'again', n: 'next', p: 'prev' }[e.key];
+  if (id) { e.preventDefault(); $(id).click(); }
+};
+
+chips();
+list();
+autoUI();
+font(0);
+setTimeout(() => {
+  if (!window.YG) info('Videos could not load. Check your internet and reload the page.');
+}, 10000);
+</script>
+<script async src="https://youglish.com/public/emb/widget.js"></script>
+</body>
+</html>
