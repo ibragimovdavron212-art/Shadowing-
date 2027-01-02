@@ -50,7 +50,7 @@ button:active{transform:scale(.97)}
 /* Stage */
 #stage{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);margin:12px 0}
 
-/* Video konteyner — 16:9, faqat video ko'rinadi */
+/* Video konteyner — 16:9 */
 .video-container{
   position:relative;
   width:100%;
@@ -59,13 +59,12 @@ button:active{transform:scale(.97)}
   overflow:hidden;
 }
 
-/* YouGlish iframe balandligini katta qilib, faqat video qismini ko'rsatamiz */
+/* Iframe — to‘liq 16:9, ichki subtitr CSS bilan yashiriladi */
 #yg{
   position:absolute;
-  top:0;
-  left:0;
+  top:0;left:0;
   width:100%;
-  height:230%;
+  height:100%;
   overflow:hidden;
   pointer-events:auto;
 }
@@ -75,6 +74,17 @@ button:active{transform:scale(.97)}
   border:0!important;
   display:block!important;
 }
+
+/* YouGlish ichidagi ortiqcha bloklarni yashirish */
+#yg .yg-widget-title,
+#yg .yg-widget-header,
+#yg .yg-widget-branding,
+#yg .yg-widget-footer,
+#yg .yg-widget-avatar,
+#yg .yg-widget-caption,
+#yg .yg-widget-subtitle,
+#yg .yg-widget-brand,
+#yg .yg-widget-powered{display:none!important}
 
 /* Subtitr videoning TAGIDA */
 #sub{
