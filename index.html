@@ -50,7 +50,7 @@ button:active{transform:scale(.97)}
 /* Stage */
 #stage{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);margin:12px 0}
 
-/* Video konteyner — 16:9, ichida faqat video ko‘rinadi */
+/* Video konteyner: 16:9, iframe ichidan faqat video ko‘rinadi */
 .video-container{
   position:relative;
   width:100%;
@@ -59,14 +59,14 @@ button:active{transform:scale(.97)}
   overflow:hidden;
 }
 
-/* YouGlish iframe: to‘liq balandlik, lekin clip-path bilan faqat video qismi ko‘rsatiladi */
+/* Iframe katta balandlikda ochiladi, lekin konteyner overflow:hidden bilan faqat video qismini ko‘rsatadi */
 #yg{
   position:absolute;
   top:0;
   left:0;
   width:100%;
-  height:300%; /* iframe ichidagi barcha qism sig‘adi */
-  overflow:hidden;
+  height:700px; /* YouGlish to‘liq balandligi */
+  pointer-events:auto;
 }
 #yg iframe{
   width:100%!important;
@@ -75,12 +75,7 @@ button:active{transform:scale(.97)}
   display:block!important;
 }
 
-/* Faqat yuqoridagi video qismini ko‘rsatamiz — qolgan hamma narsa kesiladi */
-#yg{
-  clip-path: inset(0 0 66.6% 0);
-}
-
-/* Subtitr videoning TAGIDA */
+/* Subtitr videoning TAGIDA — alohida blok */
 #sub{
   min-height:110px;
   padding:20px 16px;
